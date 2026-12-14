@@ -1,0 +1,14 @@
+{
+  "name": "grandma-birthday-album",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "paint": "node card.js --final id=1 && node card.js --final id=2 && node card.js --final id=3 && node card.js --final id=4 && node card.js --final id=5 && node card.js --final id=6 --bare && node card.js --words"
+  },
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "ag-psd": "34.2.6"
+  },
+  "license": "MIT"
+}

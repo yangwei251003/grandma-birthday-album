@@ -1,0 +1,13 @@
+贺卡/
+画稿/node_modules/
+画稿/*.mjs
+画稿/*.png
+画稿/*.psd
+画稿/change.cjs
+画稿/proof.*
+画稿/test*
+*.tmp
+*.zip
+.DS_Store
+Thumbs.db
+
