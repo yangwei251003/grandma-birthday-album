@@ -211,6 +211,21 @@ const scenes=[
  ['往后的每一天','奶奶，我爱您','烛光熄灭，奶奶依然笑得眉眼弯弯。','我的愿望很简单。|想陪您再吃好多碗长寿面，|再看好多回日落，|再过好多好多次生日。','@6.webp@','@h5.svg@']
 ]
 let state=0,busy=false,litFrame=0,music=false,muted=false,ac,voice,loop
+// 在线版打开时先显示嵌入的小图，按阅读进度换上清晰版本。
+const artworkCache=new Map()
+function warm(k){
+ if(!window.albums||k<1||k>5||artworkCache.has(k))return
+ let img=new Image()
+ artworkCache.set(k,img)
+ img.onload=()=>{if(state===k&&!busy){art.src=img.src;if(view.open)$('#view img').src=img.src}}
+ img.onerror=()=>artworkCache.delete(k)
+ img.src=window.albums[k]
+}
+function source(k){
+ const img=artworkCache.get(k)
+ return img&&img.complete&&img.naturalWidth?img.src:scenes[k-1][4]
+}
+if(location.protocol!=='file:')warm(1)
 const colors=['#ec6245','#31846f','#f5aa25','#e76570']
 const doodles=['M20 2Q20 17 36 20Q22 21 20 39Q18 22 3 20Q17 17 20 2Z','M20 35Q-5 17 6 8Q14 1 20 13Q29 2 35 9Q44 19 20 35Z','M4 11L32 22L29 29L1 18Z','M0 13Q20 10 18 21Q11 29 11 17Q20 6 34 29']
 ;[[4,39,27],[14,26,23],[5,62,18],[7,71,33],[31,17,24],[48,21,24],[45,77,35],[38,82,23],[93,33,28],[95,51,19],[90,63,25],[87,74,40],[53,85,23],[60,19,20],[78,80,22],[28,85,30],[16,73,26],[83,21,27],[22,19,20],[69,84,32]].forEach(([x,y,s],i)=>{
@@ -318,7 +333,7 @@ function show(k){
  cancelAnimationFrame(litFrame);flame(performance.now())
  if(k===0){busy=false;$('#open').focus({preventScroll:true});window.scrollTo(0,0);return}
  let [when,title,desc,body,src,heading]=scenes[k-1]
- art.src=src;art.alt=desc;$('#reading h2 img').src=heading;$('#reading h2 img').alt=title
+ art.src=source(k);art.alt=desc;warm(k);warm(k+1);$('#reading h2 img').src=heading;$('#reading h2 img').alt=title
  $('.overline').textContent=when
  $('#poem').innerHTML=body.split('|').map(l=>'<span>'+l+'</span>').join('')
  $('#back span').textContent=k===1?'封面':'上一页'
@@ -344,7 +359,7 @@ function go(){
  if(state===5){show(0);return}
  if(state===4){
   busy=true;cancelAnimationFrame(litFrame);g.clearRect(0,0,800,1088)
-  art.src=scenes[4][4];puff();celebrate(true)
+  art.src=source(5);puff();celebrate(true)
   setTimeout(()=>show(5),reduced?0:680)
  }else show(state+1)
 }
