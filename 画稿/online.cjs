@@ -22,7 +22,7 @@ async function paintSite(){
    if(art.includes(key))fs.writeFileSync('../art/'+key+'.webp',copy(1050,78))
   }
  }
- const doc=fs.readFileSync('album.html','utf8')
+ const doc=fs.readFileSync('album.html.in','utf8')
  .replace(/@([a-z0-9]+)\.(svg|webp|png)@/g,(_,key,kind)=>data[key]||'data:image/svg+xml;base64,'+fs.readFileSync('网站插画/'+key+'.'+kind).toString('base64'))
  .replace('<script>','<script>\nwindow.albums=[null,"art/1.webp","art/2.webp","art/3.webp","art/4.webp","art/6.webp"]')
  new Function(doc.split('<script>')[1].split('</script>')[0])
