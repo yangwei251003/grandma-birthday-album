@@ -129,7 +129,23 @@ p{margin:0}
 }
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important;animation:none!important}}
 </style>
-</head>
+<style>
+#readTools{display:flex;justify-content:center;gap:.55em;flex-wrap:wrap;margin:12px 0}
+#readTools button{font:inherit;font-size:16px;line-height:1.5;padding:6px 12px;color:#6c3922;border:1px solid #99644e;background:#fff6df;border-radius:24px}
+#readTools button[aria-pressed=true]{background:#743b34;color:#fff}
+#readTools button[hidden]{display:none}
+body.large #poem{font-size:clamp(24px,5.9vw,36px);line-height:1.72}
+body.large #poem span{white-space:normal;overflow-wrap:anywhere}
+body.large,body.large #room,body.large #book{height:auto;overflow:visible}
+#keepsake{display:none}
+@media print{
+ body:has(#keepsake.ready)>*:not(#keepsake){display:none!important}
+ body:has(#keepsake.ready){overflow:visible!important;height:auto!important;background:white}
+ #keepsake.ready{display:block;text-align:center;border:2px solid #ad6448;padding:14mm 5mm;font:20pt/1.7 serif;color:#603720;break-inside:avoid}
+ #keepsake img{max-width:85%;max-height:105mm}
+ #keepsake span{display:block}
+}
+</style></head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
  <defs>
@@ -190,6 +206,7 @@ p{margin:0}
    <h2><img alt=""></h2>
    <p id="poem"></p>
   </div>
+  <div id="readTools"><button id="bigger" aria-pressed="false">大字</button><button id="slowRead" aria-pressed="false">慢慢翻页</button><button id="cardPrint" hidden>打印祝福卡</button></div>
   <nav class="guide" aria-label="翻阅生日信">
    <button id="back"><svg style="transform:rotate(180deg)"><use href="#arrow"/></svg><span>上一页</span></button>
    <button id="next" class="action"><span>下一页</span><svg><use href="#arrow"/></svg></button>
@@ -374,5 +391,47 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'&&state)show(state-1)
 })
 </script>
-</body>
+<article id="keepsake" aria-label="祝福卡"></article>
+<script>
+let paging=false,pageTimer
+const autoButton=document.getElementById('slowRead')
+function planPage(){
+ clearTimeout(pageTimer)
+ if(state===0||state>=4)paging=false
+ autoButton.hidden=state>=4
+ autoButton.setAttribute('aria-pressed',String(paging))
+ autoButton.textContent=paging?'暂停翻页':'慢慢翻页'
+ document.querySelector('#cardPrint').hidden=state!==5
+ const card=document.querySelector('#keepsake')
+ if(state!==5)card.classList.remove('ready')
+ if(paging&&!document.hidden&&!view.open){
+  const delay=Math.max(12000,document.querySelector('#poem').textContent.length*470)
+  pageTimer=setTimeout(()=>{if(!busy&&state>0&&state<4)go();else planPage()},delay)
+ }
+}
+autoButton.onclick=()=>{paging=!paging;planPage()}
+document.querySelector('#bigger').onclick=e=>{
+ const on=document.body.classList.toggle('large')
+ e.currentTarget.setAttribute('aria-pressed',String(on))
+ e.currentTarget.textContent=on?'原字号':'大字'
+ planPage()
+ document.querySelector('#poem').scrollIntoView({block:'center'})
+}
+document.addEventListener('visibilitychange',planPage)
+new MutationObserver(planPage).observe(view,{attributes:true,attributeFilter:['open']})
+new MutationObserver(planPage).observe(room,{attributes:true,attributeFilter:['data-page']})
+document.querySelector('#cardPrint').onclick=async()=>{
+ if(state!==5)return
+ const card=document.querySelector('#keepsake')
+ const title=document.createElement('h2')
+ title.textContent='奶奶，生日快乐'
+ const copy=document.createElement('div')
+ copy.replaceChildren(...Array.from(document.querySelectorAll('#poem span'),line=>line.cloneNode(true)))
+ const photo=art.cloneNode()
+ photo.removeAttribute('id')
+ card.replaceChildren(title,photo,copy)
+ try{await photo.decode()}catch{photo.remove()}
+ if(state===5){card.classList.add('ready');window.print()}
+}
+</script></body>
 </html>
